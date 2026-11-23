@@ -38,6 +38,7 @@ final class CreateForwardAlertViewModel: ObservableObject {
   // Error / Message
 
     @Published var errorMessage: String?
+    @Published var warningMessage: String?
     @Published var saveMessage: String?
 
    // Init
@@ -154,6 +155,7 @@ final class CreateForwardAlertViewModel: ObservableObject {
 
         saveMessage = nil
         errorMessage = nil
+        warningMessage = nil
 
         selectedUser = user
         selectedEmail = ""
@@ -201,14 +203,12 @@ final class CreateForwardAlertViewModel: ObservableObject {
     ) async {
 
         guard let selectedApplication else {
-
-            errorMessage = "Please select application"
+            warningMessage = "Please select application"
             return
         }
 
         guard let selectedUser else {
-
-            errorMessage = "Please select user"
+            warningMessage = "Please select user"
             return
         }
 
@@ -216,6 +216,7 @@ final class CreateForwardAlertViewModel: ObservableObject {
 
         isSaving = true
         errorMessage = nil
+        warningMessage = nil
         saveMessage = nil
 
         do {
@@ -250,8 +251,7 @@ final class CreateForwardAlertViewModel: ObservableObject {
            // Stop if Duplicate
 
             guard duplicateResponse.duplicateCount == 0 else {
-
-                errorMessage = "User is already mapped to this application"
+                warningMessage = "User is already mapped to this application"
                 isSaving = false
                 return
             }
@@ -272,12 +272,9 @@ final class CreateForwardAlertViewModel: ObservableObject {
             print("======================================")
 
             if response.errorCode == 1 {
-
                 saveMessage = response.message ?? "User mapped successfully"
-
             } else {
-
-                errorMessage = response.message ?? "User is already mapped"
+                errorMessage = response.message ?? "Failed to map user"
             }
 
         } catch {

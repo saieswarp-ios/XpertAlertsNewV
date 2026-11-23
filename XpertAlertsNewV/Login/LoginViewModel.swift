@@ -9,6 +9,7 @@ final class LoginViewModel: ObservableObject {
     @Published var password = ""
     @Published var isLoading = false
     @Published var errorMessage: String?
+    @Published var warningMessage: String?
     @Published var loginResult: LoginResult?
 
     private let loginUseCase: LoginUseCase
@@ -25,15 +26,16 @@ final class LoginViewModel: ObservableObject {
 
     func login() {
         errorMessage = nil
+        warningMessage = nil
         loginResult = nil
 
         guard !email.isEmpty else {
-            errorMessage = "Please enter your email"
+            warningMessage = "Please enter your email"
             return
         }
 
         guard !password.isEmpty else {
-            errorMessage = "Please enter your password"
+            warningMessage = "Please enter your password"
             return
         }
 
@@ -56,7 +58,7 @@ final class LoginViewModel: ObservableObject {
 
                // analyticsTracker.trackEvent("login_success", parameters: nil)
             } catch LoginError.adminNotAllowed {
-                errorMessage = "Admin user cannot login into this app."
+                warningMessage = "Admin user cannot login into this app."
 
 //                //analyticsTracker.trackEvent(
 //                    "login_failure",
@@ -69,14 +71,13 @@ final class LoginViewModel: ObservableObject {
 //                    "login_failure",
 //                    parameters: ["reason": "server_error"]
 //                )
+            } catch let error as APIClientError {
+                print("Login API Error:", error)
+                errorMessage = error.localizedDescription
+
             } catch {
                 print("Login failed:", error)
                 errorMessage = "Login failed. Please try again."
-
-//                analyticsTracker.trackEvent(
-//                    "login_failure",
-//                    parameters: ["reason": "unexpected_error"]
-//                )
             }
         }
     }

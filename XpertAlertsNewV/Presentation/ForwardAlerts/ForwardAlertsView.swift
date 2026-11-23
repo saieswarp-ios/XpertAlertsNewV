@@ -5,15 +5,15 @@ import Combine
 struct ForwardAlertsView: View {
 
     @StateObject private var viewModel: ForwardAlertsViewModel
-
+    @EnvironmentObject private var toastManager: ToastManager
     let createForwardAlertViewModel: CreateForwardAlertViewModel
 
-//Multi-selection
+    // MARK: - Multi-selection
 
     @State private var selectedAlertIDs: Set<Int> = []
     @State private var isSelectionMode = false
 
-   // Delete Confirmation
+    // MARK: - Delete Confirmation
 
     @State private var alertToDelete: ForwardAlert?
     @State private var showDeleteConfirmation = false
@@ -32,282 +32,281 @@ struct ForwardAlertsView: View {
 
     var body: some View {
 
-        ScrollView {
+        VStack(spacing: 0) {
 
-            VStack(alignment: .leading, spacing: 20) {
+            // MARK: - Fixed Header
 
-                // Top Actions
+            HStack(spacing: 12) {
 
-               
-               // Top Actions
+                Image(systemName: "arrowshape.turn.up.right.fill")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(Color.themeOrange)
+                    .frame(width: 40, height: 40)
+                    .background(Color.themeOrange.opacity(0.15))
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 12)
+                            .stroke(
+                                Color.themeOrange.opacity(0.5),
+                                lineWidth: 1
+                            )
+                    )
 
-               HStack(spacing: 12) {
+                Text("Forward Alerts")
+                    .font(.avenirBold(size: 21))
+                    .foregroundStyle(Color.themeOrange)
 
-                   Image(systemName: "arrowshape.turn.up.right.fill")
-                       .font(.system(size: 18, weight: .semibold))
-                       .foregroundStyle(Color.themeOrange)
-                       .frame(width: 40, height: 40)
-                       .background(Color.themeOrange.opacity(0.15))
-                       .clipShape(RoundedRectangle(cornerRadius: 12))
-                       .overlay(
-                                RoundedRectangle(cornerRadius: 12)
-                               .stroke(
-                                       Color.themeOrange.opacity(0.5),
-                                       lineWidth: 1 ))
+                Spacer()
 
-                   Text("Forward Alerts")
-                       .font(.avenirBold(size: 21))
-                       .foregroundStyle(Color.themeOrange)
+                NavigationLink {
+                    CreateForwardAlertView(
+                        viewModel: createForwardAlertViewModel
+                    )
+                } label: {
 
-                   Spacer()
-
-                   NavigationLink {
-                       CreateForwardAlertView(
-                           viewModel: createForwardAlertViewModel
-                       )
-                   } label: {
-                       HStack(spacing: 6) {
-                          Image(systemName: "plus")
-                           Text("Create")
-                       }
-                       .font(.avenirDemiBold(size: 15))
-                       .foregroundStyle(Color.themeOrange)
-                       .frame(height: 40)
-                       .padding(.horizontal, 12)
-                       .background(Color.themeOrange.opacity(0.15))
-                       .clipShape(RoundedRectangle(cornerRadius: 12))
-                       .overlay(
-                                RoundedRectangle(cornerRadius: 12)
-                               .stroke(
-                                       Color.themeOrange.opacity(0.5),
-                                       lineWidth: 1 ))
-                   }
-                   .buttonStyle(.plain)
-               }
-
-               // Existing Forward Alerts
-
-                VStack(alignment: .leading, spacing: 12) {
-
-                   // Select / Cancel
-
-                    HStack {
-                        Button(isSelectionMode ? "Cancel" : "Select") {
-                            isSelectionMode.toggle()
-                            selectedAlertIDs.removeAll()
-                        }
-                        .foregroundStyle(Color.themeOrange)
-
-                        Spacer()
+                    HStack(spacing: 6) {
+                        Image(systemName: "plus")
+                        Text("Create")
                     }
+                    .font(.avenirDemiBold(size: 15))
+                    .foregroundStyle(Color.themeOrange)
+                    .frame(height: 40)
+                    .padding(.horizontal, 12)
+                    .background(Color.themeOrange.opacity(0.15))
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 12)
+                            .stroke(
+                                Color.themeOrange.opacity(0.5),
+                                lineWidth: 1
+                            )
+                    )
+                }
+                .buttonStyle(.plain)
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 16)
+            .padding(.bottom, 12)
+            
+            Divider()
 
-                  // Selection Controls
+            // MARK: - Scrollable Content
 
-                    if isSelectionMode {
+            ScrollView {
 
-                        HStack(spacing: 16) {
+                VStack(alignment: .leading, spacing: 20) {
 
-                            Button("Select All") {
-                                selectedAlertIDs = Set(
-                                    viewModel.forwardAlerts.map { $0.id }
-                                )
-                            }
+                    // MARK: - Existing Forward Alerts
 
-                            Button("Clear Selection") {
+                    VStack(alignment: .leading, spacing: 12) {
+
+                        // Select / Cancel
+
+                        HStack {
+
+                            Button(isSelectionMode ? "Cancel" : "Select") {
+
+                                isSelectionMode.toggle()
                                 selectedAlertIDs.removeAll()
                             }
+                            .foregroundStyle(Color.themeOrange)
 
                             Spacer()
+                        }
 
-                            Text("\(selectedAlertIDs.count) selected")
-                                .font(.avenirRegular(size: 12))
+                        // Selection Controls
+
+                        if isSelectionMode {
+
+                            HStack(spacing: 16) {
+
+                                Button("Select All") {
+
+                                    selectedAlertIDs = Set(
+                                        viewModel.forwardAlerts.map { $0.id }
+                                    )
+                                }
+
+                                Button("Clear Selection") {
+                                    selectedAlertIDs.removeAll()
+                                }
+
+                                Spacer()
+
+                                Text("\(selectedAlertIDs.count) selected")
+                                    .font(.avenirRegular(size: 12))
+                                    .foregroundStyle(.secondary)
+                            }
+                            .font(.avenirRegular(size: 15))
+                            .foregroundStyle(Color.themeOrange)
+
+                            Button("Delete Selected") {
+
+                                isBulkDelete = true
+                                showDeleteConfirmation = true
+                            }
+                            .disabled(selectedAlertIDs.isEmpty)
+                        }
+
+                        // MARK: - Forward Alerts List
+
+                        if viewModel.forwardAlerts.isEmpty {
+
+                            Text("No forward alerts found")
                                 .foregroundStyle(.secondary)
-                        }
-                        .font(.avenirRegular(size: 15))
-                        .foregroundStyle(Color.themeOrange)
+                                .padding(.vertical, 8)
 
-                        Button("Delete Selected") {
-                            isBulkDelete = true
-                            showDeleteConfirmation = true
-                        }
-                        .disabled(selectedAlertIDs.isEmpty)
-                    }
+                        } else {
 
-                   // Forward Alerts List
+                            ForEach(viewModel.forwardAlerts) { alert in
 
-                    if viewModel.forwardAlerts.isEmpty {
+                                VStack(alignment: .leading, spacing: 8) {
 
-                        Text("No forward alerts found")
-                            .foregroundStyle(.secondary)
-                            .padding(.vertical, 8)
+                                    // Alert Header
 
-                    } else {
+                                    HStack(spacing: 10) {
 
-                        ForEach(viewModel.forwardAlerts) { alert in
+                                        if isSelectionMode {
 
-                            VStack(alignment: .leading, spacing: 8) {
+                                            Button {
 
-                                // Alert Header
+                                                if selectedAlertIDs.contains(alert.id) {
+                                                    selectedAlertIDs.remove(alert.id)
+                                                } else {
+                                                    selectedAlertIDs.insert(alert.id)
+                                                }
 
-                                HStack(spacing: 10) {
+                                            } label: {
 
-                                    if isSelectionMode {
+                                                Image(
+                                                    systemName: selectedAlertIDs.contains(alert.id)
+                                                        ? "checkmark.circle.fill"
+                                                        : "circle"
+                                                )
+                                                .foregroundStyle(Color.themeOrange)
+                                                .font(.avenirDemiBold(size: 20))
+                                            }
+                                            .buttonStyle(.plain)
+                                        }
+
+                                        Text(alert.userName)
+                                            .font(.avenirMedium(size: 17))
+
+                                        Spacer()
 
                                         Button {
 
-                                            if selectedAlertIDs.contains(alert.id) {
-                                                selectedAlertIDs.remove(alert.id)
-                                            } else {
-                                                selectedAlertIDs.insert(alert.id)
+                                            let newStatus = alert.active == 1 ? 0 : 1
+
+                                            Task {
+                                                await viewModel.updateForwardAlertsUserStatus(
+                                                    alert,
+                                                    status: newStatus
+                                                )
                                             }
 
                                         } label: {
 
-                                            Image(
-                                                systemName: selectedAlertIDs.contains(alert.id)
-                                                    ? "checkmark.circle.fill"
-                                                    : "circle"
-                                            )
-                                            .foregroundStyle(Color.themeOrange)
-                                            .font(.avenirDemiBold(size: 20))
+                                            statusLabel(for: alert)
                                         }
                                         .buttonStyle(.plain)
                                     }
 
-                                    Text(alert.userName)
-                                        .font(.avenirMedium(size: 17))
+                                    Text(alert.applicationName)
+                                        .font(.avenirRegular(size: 15))
+                                        .foregroundStyle(.secondary)
 
-                                    Spacer()
+                                    Text(alert.email)
+                                        .font(.avenirRegular(size: 12))
+                                        .foregroundStyle(.secondary)
+
+                                    // Remove Mapped User
 
                                     Button {
 
-                                        let newStatus = alert.active == 1 ? 0 : 1
-
-                                        Task {
-                                            await viewModel.updateForwardAlertsUserStatus(
-                                                alert,
-                                                status: newStatus
-                                            )
-                                        }
+                                        alertToDelete = alert
+                                        isBulkDelete = false
+                                        showDeleteConfirmation = true
 
                                     } label: {
-                                        statusLabel(for: alert)
+
+                                        HStack {
+                                            Image(systemName: "person.crop.circle.badge.minus")
+                                            Text("Remove")
+                                        }
+                                        .font(.avenirMedium(size: 12))
+                                        .foregroundStyle(.red)
                                     }
                                     .buttonStyle(.plain)
                                 }
-
-                                Text(alert.applicationName)
-                                    .font(.avenirRegular(size: 15))
-                                    .foregroundStyle(.secondary)
-
-                                Text(alert.email)
-                                    .font(.avenirRegular(size: 12))
-                                    .foregroundStyle(.secondary)
-
-                                // Delete
-
-//                                Button {
-//
-//                                    alertToDelete = alert
-//                                    isBulkDelete = false
-//                                    showDeleteConfirmation = true
-//
-//                                } label: {
-//
-//                                    HStack {
-//                                        Image(systemName: "trash")
-//                                        Text("Delete")
-//                                    }
-//                                    .font(.avenirRegular(size: 12))
-//                                    .foregroundStyle(.red)
-//                                }
-//                                .buttonStyle(.plain)
-                                
-                                
-                                
-                                // Remove Mapped User
-                                Button {
-                                    alertToDelete = alert
-                                    isBulkDelete = false
-                                    showDeleteConfirmation = true
-                                } label: {
-                                    HStack {
-                                        Image(systemName: "person.crop.circle.badge.minus")
-                                        Text("Remove")
-                                    }
-                                    .font(.avenirMedium(size: 12))
-                                    .foregroundStyle(.red)
-                                }
-                                .buttonStyle(.plain)
-                                
+                                .padding(16)
+                                .frame(
+                                    maxWidth: .infinity,
+                                    alignment: .leading
+                                )
+                                .background(
+                                    RoundedRectangle(cornerRadius: 12)
+                                        .fill(Color(.secondarySystemBackground))
+                                )
                             }
-                            .padding(16)
-                            .frame(
-                                maxWidth: .infinity,
-                                alignment: .leading
-                            )
-                            .background(
-                                RoundedRectangle(cornerRadius: 12)
-                                    .fill(Color(.secondarySystemBackground))
-                            )
                         }
                     }
-                }
 
-                // Delete Result
+                    // MARK: - Delete Result
 
-                if let deleteResultMessage = deleteResultMessage {
+                    if let deleteResultMessage = deleteResultMessage {
 
-                    HStack(alignment: .top, spacing: 8) {
+                        HStack(alignment: .top, spacing: 8) {
 
-                        Image(
-                            systemName: deleteResultIsError
-                                ? "exclamationmark.circle.fill"
-                                : "checkmark.circle.fill"
+                            Image(
+                                systemName: deleteResultIsError
+                                    ? "exclamationmark.circle.fill"
+                                    : "checkmark.circle.fill"
+                            )
+
+                            Text(deleteResultMessage)
+                                .font(.avenirRegular(size: 12))
+                                .fixedSize(
+                                    horizontal: false,
+                                    vertical: true
+                                )
+                        }
+                        .foregroundStyle(
+                            deleteResultIsError ? .red : .green
                         )
-
-                        Text(deleteResultMessage)
-                            .font(.avenirRegular(size: 12))
-                            .fixedSize(
-                                horizontal: false,
-                                vertical: true
-                            )
+                        .padding()
+                        .frame(
+                            maxWidth: .infinity,
+                            alignment: .leading
+                        )
+                        .background(
+                            RoundedRectangle(cornerRadius: 10)
+                                .fill(
+                                    deleteResultIsError
+                                        ? Color.red.opacity(0.08)
+                                        : Color.green.opacity(0.08)
+                                )
+                        )
                     }
-                    .foregroundStyle(
-                        deleteResultIsError ? .red : .green
-                    )
-                    .padding()
-                    .frame(
-                        maxWidth: .infinity,
-                        alignment: .leading
-                    )
-                    .background(
-                        RoundedRectangle(cornerRadius: 10)
-                            .fill(
-                                deleteResultIsError
-                                    ? Color.red.opacity(0.08)
-                                    : Color.green.opacity(0.08)
-                            )
-                    )
+
+                    // MARK: - Existing Error
+
+                    if let errorMessage = viewModel.errorMessage {
+
+                        Text(errorMessage)
+                            .font(.avenirRegular(size: 12))
+                            .foregroundStyle(.red)
+                    }
+
+                    Spacer(minLength: 20)
                 }
-
-               //Existing Error
-
-                if let errorMessage = viewModel.errorMessage {
-
-                    Text(errorMessage)
-                        .font(.avenirRegular(size: 12))
-                        .foregroundStyle(.red)
-                }
-
-                Spacer(minLength: 20)
+                .padding(.horizontal, 16)
+                .padding(.top, 16)
+                .padding(.bottom, 30)
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 16)
-            .padding(.bottom, 30)
-        }
-        .refreshable {
-            await viewModel.loadForwardAlerts()
+            .refreshable {
+                await viewModel.loadForwardAlerts()
+            }
         }
         .background(
             Color(.systemGroupedBackground)
@@ -343,9 +342,23 @@ struct ForwardAlertsView: View {
                     : "Are you sure you want to delete this forward alert?"
             )
         }
-    }
+        // Success Toast - Green
+        .onReceive(
+            viewModel.$successMessage.compactMap { $0 }
+        ) { message in
+            toastManager.showSuccess(message)
+        }
 
-   //Status Label
+        // Error Toast - Red
+        .onReceive(
+            viewModel.$actionErrorMessage.compactMap { $0 }
+        ) { message in
+            toastManager.showError(message)
+        }
+    }
+    
+
+    // MARK: - Status Label
 
     private func statusLabel(for alert: ForwardAlert) -> some View {
 
@@ -358,7 +371,7 @@ struct ForwardAlertsView: View {
             )
     }
 
-    // Perform Delete
+    // MARK: - Perform Delete
 
     @MainActor
     private func performDelete() async {
@@ -373,11 +386,12 @@ struct ForwardAlertsView: View {
             }
 
             guard !alertsToDelete.isEmpty else {
-
                 deleteResultMessage = "No alerts selected for deletion."
                 deleteResultIsError = true
-                isBulkDelete = false
 
+                toastManager.showWarning("No alerts selected for deletion.")
+
+                isBulkDelete = false
                 return
             }
 

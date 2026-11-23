@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import Combine
 
 struct LoginView: View {
 
@@ -227,28 +228,51 @@ struct LoginView: View {
 
 //Login Error
 
-        .alert(
-            "Authentication Failed",
-            isPresented: Binding(
-                get: {
-                    viewModel.errorMessage != nil
-                },
-                set: {
-                    if !$0 {
-                        viewModel.errorMessage = nil
-                    }
-                }
-            )
-        ) {
+        //Login Error
+        //Login Error
 
-            Button("OK", role: .cancel) {}
+//        .alert(
+//            "Authentication Failed",
+//            isPresented: Binding(
+//                get: {
+//                    viewModel.errorMessage != nil
+//                },
+//                set: {
+//                    if !$0 {
+//                        viewModel.errorMessage = nil
+//                    }
+//                }
+//            )
+//        ) {
+//
+//            Button("OK", role: .cancel) {}
+//
+//        } message: {
+//
+//            Text(
+//                viewModel.errorMessage
+//                ?? "An error occurred."
+//            )
+//        }
+        
+        
+        
+        // Login Error Toast
 
-        } message: {
+        // Login Error Toast - Red
 
-            Text(
-                viewModel.errorMessage
-                ?? "An error occurred."
-            )
+        .onReceive(
+            viewModel.$errorMessage.compactMap { $0 }
+        ) { message in
+            toastManager.showError(message)
+        }
+
+        // Login Warning Toast - Orange
+
+        .onReceive(
+            viewModel.$warningMessage.compactMap { $0 }
+        ) { message in
+            toastManager.showWarning(message)
         }
 
 // Login Result
@@ -259,7 +283,7 @@ struct LoginView: View {
                 return
             }
 
-            toastManager.show("Login successful")
+            toastManager.showSuccess("Login successful")
             coordinator.showAlerts()
         }
     }

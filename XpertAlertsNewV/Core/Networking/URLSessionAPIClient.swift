@@ -79,15 +79,19 @@ final class URLSessionAPIClient: APIClient {
                 throw SessionExpiredError()
             }
         }
-
         guard 200...299 ~= httpResponse.statusCode else {
+
             print("HTTP STATUS CODE:", httpResponse.statusCode)
 
             if let responseString = String(data: data, encoding: .utf8) {
                 print("SERVER RESPONSE:", responseString)
             }
 
-            throw URLError(.badServerResponse)
+            if httpResponse.statusCode == 404 {
+                throw APIClientError.serverNotFound
+            }
+
+            throw APIClientError.serverError(httpResponse.statusCode)
         }
 
         return data

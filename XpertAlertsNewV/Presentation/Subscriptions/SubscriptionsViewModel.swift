@@ -8,6 +8,8 @@ final class SubscriptionsViewModel: ObservableObject {
     @Published var subscriptions: [Subscription] = []
     @Published var isLoading = false
     @Published var errorMessage: String?
+    @Published var warningMessage: String?
+    @Published var successMessage: String?
 
     @Published var searchName = ""
     @Published var searchActive = 1

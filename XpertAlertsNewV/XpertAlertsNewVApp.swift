@@ -52,7 +52,7 @@ struct XpertAlertsNewVApp: App {
 
                 print("🔴 SESSION EXPIRED - AUTOMATIC LOGOUT")
 
-                toastManager.show(
+                toastManager.showError(
                     "Your account has been logged in on another device. You have been logged out."
                 )
 

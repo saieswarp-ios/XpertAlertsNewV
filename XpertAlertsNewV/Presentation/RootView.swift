@@ -32,10 +32,7 @@ struct RootView: View {
         case .alerts,
              .alertDetails,
              .archived,
-             .searchArchived,
-             .subscriptions,
-             .forwardAlerts:
-            
+             .searchArchived:
 
             MainTabView(
                 container: container,

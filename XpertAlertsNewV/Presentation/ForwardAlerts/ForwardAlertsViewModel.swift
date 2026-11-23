@@ -117,6 +117,8 @@ final class ForwardAlertsViewModel: ObservableObject {
 
 
     @Published var errorMessage: String?
+    @Published var successMessage: String?
+    @Published var actionErrorMessage: String?
 
 
 
@@ -707,6 +709,8 @@ final class ForwardAlertsViewModel: ObservableObject {
 
 
         errorMessage = nil
+        successMessage = nil
+        actionErrorMessage = nil
 
 
 
@@ -749,8 +753,9 @@ final class ForwardAlertsViewModel: ObservableObject {
 
 
             if response.errorCode == 0 {
-
                 forwardAlerts.removeAll { $0.id == alert.id }
+
+                successMessage = "Forward alert deleted successfully"
 
 
 
@@ -793,12 +798,15 @@ final class ForwardAlertsViewModel: ObservableObject {
 
 
         errorMessage = nil
+        successMessage = nil
+        actionErrorMessage = nil
 
 
 
         guard let user = userRepository.getUser() else {
 
             errorMessage = "User session not found"
+            actionErrorMessage = "User session not found"
 
             return
 
@@ -833,27 +841,22 @@ final class ForwardAlertsViewModel: ObservableObject {
 
 
             if response.errorCode == 0 {
-
                 await loadForwardAlerts()
-
+                successMessage = "Forward alerts status updated successfully"
             } else {
-
                 errorMessage = response.message
-
                     ?? "Unable to update forward alerts status"
 
+                actionErrorMessage = errorMessage
             }
 
 
 
         } catch {
-
             errorMessage = error.localizedDescription
-
-            print("UPDATE FORWARD ALERTS STATUS API FAILED:", error)
-
+            actionErrorMessage = error.localizedDescription
+            print("DELETE FORWARD ALERT API FAILED:", error)
         }
-
     }
 
 
@@ -866,9 +869,12 @@ final class ForwardAlertsViewModel: ObservableObject {
         status: Int
     ) async {
         errorMessage = nil
+        successMessage = nil
+        actionErrorMessage = nil
 
         guard let user = userRepository.getUser() else {
             errorMessage = "User session not found"
+            actionErrorMessage = "User session not found"
             return
         }
 
@@ -889,12 +895,15 @@ final class ForwardAlertsViewModel: ObservableObject {
 
             if response.errorCode == 0 {
                 await loadForwardAlerts()
+                successMessage = "Forward alert user status updated successfully"
             } else {
                 errorMessage = "Unable to update forward alert user status"
+                actionErrorMessage = errorMessage
             }
         } catch {
             errorMessage = error.localizedDescription
-            print("UPDATE FORWARD ALERT USER STATUS API FAILED:", error)
+            actionErrorMessage = error.localizedDescription
+            print("UPDATE FORWARD ALERTS STATUS API FAILED:", error)
         }
     }
 

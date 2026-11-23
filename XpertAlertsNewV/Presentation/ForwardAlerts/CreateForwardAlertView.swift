@@ -1,9 +1,11 @@
 
 import SwiftUI
+import Combine
 
 struct CreateForwardAlertView: View {
 
     @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject private var toastManager: ToastManager
 
     @StateObject private var viewModel: CreateForwardAlertViewModel
 
@@ -321,6 +323,26 @@ struct CreateForwardAlertView: View {
         .navigationBarTitleDisplayMode(.inline)
         .task {
             await viewModel.loadApplications()
+        }
+        // Success Toast - Green
+        .onReceive(
+            viewModel.$saveMessage.compactMap { $0 }
+        ) { message in
+            toastManager.showSuccess(message)
+        }
+
+        // Error Toast - Red
+        .onReceive(
+            viewModel.$errorMessage.compactMap { $0 }
+        ) { message in
+            toastManager.showError(message)
+        }
+
+        // Warning Toast - Orange
+        .onReceive(
+            viewModel.$warningMessage.compactMap { $0 }
+        ) { message in
+            toastManager.showWarning(message)
         }
     }
 }

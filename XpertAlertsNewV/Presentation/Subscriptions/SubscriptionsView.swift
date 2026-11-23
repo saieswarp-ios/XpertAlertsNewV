@@ -1,9 +1,12 @@
 
 import SwiftUI
+import Combine
+
 
 struct SubscriptionsView: View {
 
     @StateObject private var viewModel: SubscriptionsViewModel
+    @EnvironmentObject private var toastManager: ToastManager
 
     let container: DIContainer
 
@@ -74,7 +77,7 @@ struct SubscriptionsView: View {
                         .overlay(
                                  RoundedRectangle(cornerRadius: 10)
                                 .stroke(
-                                        Color.themeOrange.opacity(0.5),
+                                    Color.themeOrange.opacity(0.5),
                                         lineWidth: 1 ))
                                         
                                          
@@ -210,6 +213,12 @@ struct SubscriptionsView: View {
         .task {
             await loadApplications()
             viewModel.loadSubscriptions()
+        }
+        // Error Toast - Red
+        .onReceive(
+            viewModel.$errorMessage.compactMap { $0 }
+        ) { message in
+            toastManager.showError(message)
         }
     }
 

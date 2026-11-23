@@ -497,14 +497,17 @@
 //}
 //
 
-
+//// above code delete after checking the alerts data please be aware of it
 
 import SwiftUI
 
 struct AlertsView: View {
 
     @StateObject private var viewModel: AlertsViewModel
-
+    //animation
+  
+  
+    
     let coordinator: AppCoordinator
 
     init(
@@ -575,7 +578,10 @@ struct AlertsView: View {
             .padding(.top, 12)
             .padding(.bottom, 10)
 
+          
             Divider()
+//                .overlay(Color.themeOrange)
+//                .frame(height: 2)
 
             //  Alerts ScrollView
 
@@ -732,7 +738,6 @@ struct AlertsView: View {
         // Load Alerts
 
         .onAppear {
-
             if let filters = coordinator.pendingAlertSearchFilters {
 
                 coordinator.pendingAlertSearchFilters = nil
