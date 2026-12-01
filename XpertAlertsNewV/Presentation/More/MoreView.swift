@@ -4,11 +4,13 @@ import SwiftUI
 struct MoreView: View {
 
     let coordinator: AppCoordinator
+    
     let logoutUseCase: LogoutUseCase
+    
     let container: DIContainer
 
     @State private var showLogoutConfirmation = false
-
+    
     var body: some View {
 
         NavigationStack {

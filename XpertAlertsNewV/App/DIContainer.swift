@@ -5,9 +5,8 @@ final class DIContainer {
    // Core
 
     let apiClient: APIClient
+     
     
-   
-
     // Repositories
 
     let authRepository: AuthRepository

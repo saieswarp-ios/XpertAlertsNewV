@@ -13,6 +13,12 @@ struct LoginView: View {
     @StateObject private var viewModel: LoginViewModel
 
     @State private var visible = false
+    @FocusState private var focusedField: LoginField?
+
+    private enum LoginField {
+        case username
+        case password
+    }
 
     @EnvironmentObject private var toastManager: ToastManager
 
@@ -134,14 +140,17 @@ struct LoginView: View {
                                     "person.fill",
                                     "User ID / Email",
                                     text: $viewModel.email,
-                                    secure: false
+                                    secure: false,
+                                    focus: .username
                                 )
+                                
 
                                 loginField(
                                     "lock.fill",
                                     "Password",
                                     text: $viewModel.password,
-                                    secure: !visible
+                                    secure: !visible,
+                                    focus: .password
                                 ) {
                                     visible.toggle()
                                 }
@@ -296,6 +305,7 @@ struct LoginView: View {
         _ title: String,
         text: Binding<String>,
         secure: Bool,
+        focus: LoginField,
         action: (() -> Void)? = nil
     ) -> some View {
 
@@ -311,6 +321,8 @@ struct LoginView: View {
                     title,
                     text: text
                 )
+                .focused($focusedField, equals: focus)
+                .submitLabel(.done)
 
             } else {
 
@@ -318,6 +330,13 @@ struct LoginView: View {
                     title,
                     text: text
                 )
+                .focused($focusedField, equals: focus)
+                .submitLabel(focus == .username ? .next : .done)
+                .onSubmit {
+                    if focus == .username {
+                        focusedField = .password
+                    }
+                }
             }
 
             if let action {

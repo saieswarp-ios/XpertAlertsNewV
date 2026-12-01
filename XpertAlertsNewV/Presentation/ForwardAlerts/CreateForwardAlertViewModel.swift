@@ -284,8 +284,9 @@ final class CreateForwardAlertViewModel: ObservableObject {
             print("SAVE MAPPED USER ERROR:")
             print(error)
         }
-
+        
         isSaving = false
+        
     }
 }
 

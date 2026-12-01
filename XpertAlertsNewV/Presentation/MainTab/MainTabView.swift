@@ -192,15 +192,25 @@ struct MainTabView: View {
             .tag(3)
         }
 
+//        .tint(Color.themeOrange)
+//
+//        .onAppear {
+//            selectTab(for: coordinator.route)
+//        }
+        
+        
         .tint(Color.themeOrange)
-
+        
         .onAppear {
             selectTab(for: coordinator.route)
         }
+        
 
-        .onChange(of: coordinator.route) { newRoute in
+        .onChange(of: coordinator.route) {  newRoute in
             selectTab(for: newRoute)
         }
+        
+        
     }
 
     // MARK: - Select Tab
