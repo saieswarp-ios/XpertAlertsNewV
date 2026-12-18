@@ -86,7 +86,7 @@ struct AlertDetailsView: View {
 //                            .font(.system(size: 17, weight: .medium))
                             .font(.avenirMedium(size: 17))
                         
-                            .foregroundStyle(.red)
+                            .foregroundStyle(.primary)
                             .fixedSize(
                                 horizontal: false,
                                 vertical: true
@@ -100,7 +100,7 @@ struct AlertDetailsView: View {
 //                            .font(.system(size: 14))
                             .font(.avenirRegular(size: 14))
                             
-                            .foregroundStyle(.green)
+                            .foregroundStyle(.primary)
                     }
                     
                     Divider()
@@ -111,6 +111,7 @@ struct AlertDetailsView: View {
                         Text(formattedMessage)
                             .font(.avenirRegular(size: 15))
                         
+                            
                             .foregroundStyle(.red)
                             .fixedSize(
                                 horizontal: false,
@@ -413,7 +414,7 @@ struct AlertDetailsView: View {
 
         // Apply our own font and colour
         result.font = .avenirRegular(size: 15)
-        result.foregroundColor = .red
+        result.foregroundColor = .primary
 
         return result
     }

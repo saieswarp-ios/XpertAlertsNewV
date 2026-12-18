@@ -978,12 +978,12 @@ private struct LegacyAlertCard: View {
                     } ?? title
                 )
                 .font(.avenirMedium(size: 12))
-                .foregroundStyle(.green)
+                .foregroundStyle(.primary)
                 .lineLimit(1)
 
                 Text(displayTime.isEmpty ? displayDate : displayTime)
                     .font(.avenirRegular(size: 14))
-                    .foregroundStyle(.cyan)
+                    .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
             }
@@ -1000,7 +1000,7 @@ private struct LegacyAlertCard: View {
 
             Text(formattedMessage.isEmpty ? title : formattedMessage)
                 .font(.avenirRegular(size: 15))
-                .foregroundStyle(.purple)
+                .foregroundStyle(.primary)
                 .lineLimit(2)
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
