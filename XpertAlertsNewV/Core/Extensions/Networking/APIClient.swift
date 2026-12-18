@@ -12,5 +12,7 @@ protocol APIClient {
         method: String,
         queryItems: [URLQueryItem]
         
+        
+        
     ) async throws -> Data
 }

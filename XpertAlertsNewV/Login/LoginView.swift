@@ -14,6 +14,15 @@ struct LoginView: View {
 
     @State private var visible = false
     @FocusState private var focusedField: LoginField?
+    
+    
+    private var isUsernameActive: Bool {
+        focusedField == .username || !viewModel.email.isEmpty
+    }
+
+    private var isPasswordActive: Bool {
+        focusedField == .password || !viewModel.password.isEmpty
+    }
 
     private enum LoginField {
         case username
@@ -141,7 +150,8 @@ struct LoginView: View {
                                     "User ID / Email",
                                     text: $viewModel.email,
                                     secure: false,
-                                    focus: .username
+                                    focus: .username,
+                                    isActive: isUsernameActive
                                 )
                                 
 
@@ -150,7 +160,8 @@ struct LoginView: View {
                                     "Password",
                                     text: $viewModel.password,
                                     secure: !visible,
-                                    focus: .password
+                                    focus: .password,
+                                    isActive: isPasswordActive
                                 ) {
                                     visible.toggle()
                                 }
@@ -306,6 +317,7 @@ struct LoginView: View {
         text: Binding<String>,
         secure: Bool,
         focus: LoginField,
+        isActive: Bool,
         action: (() -> Void)? = nil
     ) -> some View {
 
@@ -352,14 +364,56 @@ struct LoginView: View {
                 }
             }
         }
+//        .textInputAutocapitalization(.never)
+//        .autocorrectionDisabled()
+//        .padding(14)
+//        .background(
+//            Color(.secondarySystemGroupedBackground),
+//            in: RoundedRectangle(
+//                cornerRadius: 14
+//            )
+//        )
+        
+   
+        .animation(.easeInOut(duration: 0.2), value: focusedField)
+        
         .textInputAutocapitalization(.never)
         .autocorrectionDisabled()
         .padding(14)
         .background(
             Color(.secondarySystemGroupedBackground),
-            in: RoundedRectangle(
-                cornerRadius: 14
-            )
+            in: RoundedRectangle(cornerRadius: 14)
         )
+        .overlay(
+            RoundedRectangle(cornerRadius: 14)
+                .stroke(
+                    isActive
+                        ? Color.themeGreen
+                        : Color.gray.opacity(0.25),
+                    lineWidth: isActive ? 2 : 1
+                )
+        )
+        .animation(.easeInOut(duration: 0.2), value: isActive)
+        
+//        .overlay {
+//            RoundedRectangle(cornerRadius: 14)
+//                .strokeBorder(
+//                    AngularGradient(
+//                        stops: [
+//                            .init(color: .themeOrange, location: 0.0),
+//                            .init(color: .themeOrange, location: 0.5),
+//                            .init(color: .themeGreen, location: 0.5),
+//                            .init(color: .themeGreen, location: 1.0)
+//                        ],
+//                        center: .center,
+//                        startAngle: .degrees(0),
+//                        endAngle: .degrees(360)
+//                    ),
+//                    lineWidth: isActive ? 2 : 1
+//                )
+//        }
+//        .animation(.easeInOut(duration: 0.2), value: isActive)
+
+        
     }
 }
